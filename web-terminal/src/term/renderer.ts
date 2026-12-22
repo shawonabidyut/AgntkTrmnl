@@ -643,7 +643,11 @@ export class BanglaRenderer {
     this.still = g;
     this.zoomLayer.style.opacity = '0';
   }
-  /** The new picture is ready: the still copy fades into it. */
+  /** The same, unless one is kept already (a change on top of a change: the first stays). */
+  holdPicture() {
+    if (!this.still) this.freezePicture();
+  }
+  /** The new picture is ready: the still copy fades out, the new one in. */
   revealPicture(ms = 300) {
     const g = this.still;
     this.still = null;
@@ -653,10 +657,10 @@ export class BanglaRenderer {
       g.remove();
       return;
     }
-    const ease = 'cubic-bezier(0.33, 0, 0.2, 1)';
-    const out = g.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(1.5px)' }], { duration: ms, easing: ease, fill: 'forwards' });
+    // one after the other, not across each other: two texts on top of one another are a mess
+    const out = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.4, easing: 'ease-in', fill: 'forwards' });
     out.onfinish = () => g.remove();
-    this.zoomLayer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: ease });
+    this.zoomLayer.animate([{ opacity: 0 }, { opacity: 1 }], { delay: ms * 0.35, duration: ms * 0.65, easing: 'ease-out', fill: 'backwards' });
   }
   /** (another size change while the last one is still fading: finish that at once) */
   dropGhost() {
@@ -1397,8 +1401,9 @@ export class BanglaRenderer {
       }
     }
     this.suppressReveal = false;
-    // Too much at once (cat of a big file) — just show it.
-    if (revealed.length && revealed.length <= rows) {
+    // Too much at once (cat of a big file) — just show it. So with an agent's menu: a reply comes
+    // a few lines at a time, a menu all at once, and faded in row by row it seemed to stutter.
+    if (revealed.length && revealed.length <= (this.anchorBottom ? 3 : rows)) {
       revealed.forEach((el, k) => {
         el.style.animationDelay = k ? `${Math.min(k, 8) * 18}ms` : '';
         el.classList.add('row-in');

@@ -135,9 +135,9 @@ export class TerminalSession {
     this.term.onWriteParsed(() => {
       this.saveModes();
       this.renderer.lastOutput = performance.now();
+      this.checkRoom(); // (before it's drawn: a menu too tall isn't shown first)
       this.renderer.scheduleEager();
       this.edit.check();
-      this.checkRoom();
       if (this.readerOpen) this.scheduleReader();
     });
     this.term.onTitleChange((t) => {
@@ -530,8 +530,11 @@ export class TerminalSession {
     if (cols !== this.term.cols || rows !== this.term.rows) this.term.resize(cols, rows);
   }
 
-  /** Fit the terminal into the element's current size and tell the PTY if it changed. */
-  fit() {
+  /**
+   * Fit the terminal into the element's current size and tell the PTY if it changed ([now]:
+   * at once, not after the usual 60 ms).
+   */
+  fit(now = false) {
     const box = this.el.getBoundingClientRect();
     if (box.width < 50 || box.height < 50) return;
     // The on-screen keyboard doesn't count: size the terminal as if it were closed (the screen
@@ -539,7 +542,11 @@ export class TerminalSession {
     // it lays out its whole screen itself — kept at the full height, most of it slid up out of
     // sight above the keyboard; sized to the room left, it draws everything in it.
     // Nor for an agent's tall menu (see checkRoom).
-    if (!TerminalSession.keyboardInset) this.tight = false;
+    if (this.tight && !TerminalSession.keyboardInset) {
+      this.tight = false;
+      return this.resizeSmoothly();
+    }
+    if (this.checkRoom()) return; // (sized there)
     const kb = this.term.buffer.active.type === 'alternate' || this.tight ? 0 : TerminalSession.keyboardInset;
     const { cols, rows } = this.renderer.fit(box.width, box.height + kb);
     if (cols !== this.term.cols || rows !== this.term.rows) {
@@ -550,17 +557,18 @@ export class TerminalSession {
       this.term.resize(cols, rows);
       this.renderer.schedule();
     }
-    this.checkRoom();
     // Compare with what the PTY has, not with xterm: they can differ (restored sessions,
     // a session created before layout was final).
     // (cancel a pending resize first: 14→15→14 px quickly must leave the PTY at 14)
     clearTimeout(this.resizeTimer);
     if (cols === this.ptyCols && rows === this.ptyRows) return;
-    this.resizeTimer = window.setTimeout(() => {
+    const tell = () => {
       this.ptyCols = cols;
       this.ptyRows = rows;
       this.bridge.resize(this.id, cols, rows);
-    }, 60);
+    };
+    if (now) tell();
+    else this.resizeTimer = window.setTimeout(tell, 60);
   }
 
   /** An agent's menu is open that doesn't fit above the keyboard: sized to the room left. */
@@ -573,19 +581,55 @@ export class TerminalSession {
    * is, and lays its menu out in it; the full height comes back when the menu or the keyboard
    * goes. (Its ordinary input box has only a few lines under the cursor: nothing is resized.)
    */
-  private checkRoom() {
+  private checkRoom(): boolean {
     clearTimeout(this.roomTimer);
-    if (!TerminalSession.keyboardInset || !this.renderer.anchorBottom || this.term.buffer.active.type !== 'normal') return;
-    this.roomTimer = window.setTimeout(() => {
-      if (!TerminalSession.keyboardInset || !this.onScreen) return;
-      const under = this.renderer.rowsUnderBox();
-      const room = Math.floor((this.el.clientHeight - 12) / this.renderer.lineHeight);
-      // (a menu's title and search field, above, want room too)
-      const tight = this.tight ? under > 6 : under + 6 > room;
-      if (tight === this.tight) return;
-      this.tight = tight;
-      this.fit();
-    }, this.tight ? 400 : 60); // (between two pieces of a redraw the menu can look gone)
+    const r = this.renderer;
+    if (!TerminalSession.keyboardInset || r.insetsMoving || !r.anchorBottom || this.term.buffer.active.type !== 'normal') return false;
+    if (this.tight) {
+      // the menu gone? (looked at once things are still: between two pieces of a redraw it
+      // can seem so)
+      this.roomTimer = window.setTimeout(() => {
+        if (!this.tight || r.rowsUnderBox() > 6) return;
+        this.tight = false;
+        this.resizeSmoothly(0); // (the same input box in the same place: a fade would blink)
+      }, 450);
+      return false;
+    }
+    // (a menu's title and search field, above the list, want room too)
+    if (r.rowsUnderBox() + 6 <= Math.floor((this.el.clientHeight - 12) / r.lineHeight)) return false;
+    this.tight = true;
+    this.resizeSmoothly();
+    return true;
+  }
+
+  private smoothSeq = 0;
+  /**
+   * A new size without the mess in between: the agent clears its screen and draws it again in
+   * pieces. The picture as it was stays until that's done, then fades into the new one.
+   */
+  private resizeSmoothly(fade = 200) {
+    const r = this.renderer;
+    const seq = ++this.smoothSeq;
+    const still = !!r.options.animate && this.onScreen && !this.readerOpen && !document.hidden;
+    if (still) r.holdPicture();
+    const full = this.filledRows();
+    const t0 = performance.now();
+    this.fit(true);
+    if (!still) return;
+    const check = () => {
+      if (seq !== this.smoothSeq) return; // (another change took over: it shows the end)
+      const now = performance.now();
+      // (it draws in pieces with pauses between them: done once the screen is about as full as
+      // it was, or it has been still for longer than such a pause)
+      const quiet = r.lastOutput > t0 ? now - r.lastOutput : 0;
+      const drawn = quiet > 300 || (quiet > 80 && this.filledRows() >= Math.min(full, this.term.rows) * 0.8);
+      if (!drawn && now - t0 < 1200) return void window.setTimeout(check, 16);
+      r.schedule();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (seq === this.smoothSeq) r.revealPicture(fade);
+      }));
+    };
+    window.setTimeout(check, 30);
   }
 
   setFocused(f: boolean) {
@@ -969,6 +1013,7 @@ export class TerminalSession {
   }
 
   dispose() {
+    this.smoothSeq++;
     clearTimeout(this.resizeTimer);
     clearTimeout(this.roomTimer);
     clearTimeout(this.readerFrame);
