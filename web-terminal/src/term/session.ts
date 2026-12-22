@@ -137,6 +137,7 @@ export class TerminalSession {
       this.renderer.lastOutput = performance.now();
       this.renderer.scheduleEager();
       this.edit.check();
+      this.checkRoom();
       if (this.readerOpen) this.scheduleReader();
     });
     this.term.onTitleChange((t) => {
@@ -537,7 +538,9 @@ export class TerminalSession {
     // slides up to keep the cursor in sight). Not for a full-screen program (OpenCode, vim …):
     // it lays out its whole screen itself — kept at the full height, most of it slid up out of
     // sight above the keyboard; sized to the room left, it draws everything in it.
-    const kb = this.term.buffer.active.type === 'alternate' ? 0 : TerminalSession.keyboardInset;
+    // Nor for an agent's tall menu (see checkRoom).
+    if (!TerminalSession.keyboardInset) this.tight = false;
+    const kb = this.term.buffer.active.type === 'alternate' || this.tight ? 0 : TerminalSession.keyboardInset;
     const { cols, rows } = this.renderer.fit(box.width, box.height + kb);
     if (cols !== this.term.cols || rows !== this.term.rows) {
       // (a full-screen program redraws the whole screen for its new size — slowly under
@@ -547,6 +550,7 @@ export class TerminalSession {
       this.term.resize(cols, rows);
       this.renderer.schedule();
     }
+    this.checkRoom();
     // Compare with what the PTY has, not with xterm: they can differ (restored sessions,
     // a session created before layout was final).
     // (cancel a pending resize first: 14→15→14 px quickly must leave the PTY at 14)
@@ -557,6 +561,31 @@ export class TerminalSession {
       this.ptyRows = rows;
       this.bridge.resize(this.id, cols, rows);
     }, 60);
+  }
+
+  /** An agent's menu is open that doesn't fit above the keyboard: sized to the room left. */
+  private tight = false;
+  private roomTimer = 0;
+  /**
+   * An agent's menu (Antigravity's /config: a search field, then a long list) with the keyboard
+   * up: the screen is slid up to keep the cursor — the search field — in sight, and the list,
+   * the choice in it with it, was under the keyboard. The agent is told the room there really
+   * is, and lays its menu out in it; the full height comes back when the menu or the keyboard
+   * goes. (Its ordinary input box has only a few lines under the cursor: nothing is resized.)
+   */
+  private checkRoom() {
+    clearTimeout(this.roomTimer);
+    if (!TerminalSession.keyboardInset || !this.renderer.anchorBottom || this.term.buffer.active.type !== 'normal') return;
+    this.roomTimer = window.setTimeout(() => {
+      if (!TerminalSession.keyboardInset || !this.onScreen) return;
+      const under = this.renderer.rowsUnderBox();
+      const room = Math.floor((this.el.clientHeight - 12) / this.renderer.lineHeight);
+      // (a menu's title and search field, above, want room too)
+      const tight = this.tight ? under > 6 : under + 6 > room;
+      if (tight === this.tight) return;
+      this.tight = tight;
+      this.fit();
+    }, this.tight ? 400 : 60); // (between two pieces of a redraw the menu can look gone)
   }
 
   setFocused(f: boolean) {
@@ -941,6 +970,7 @@ export class TerminalSession {
 
   dispose() {
     clearTimeout(this.resizeTimer);
+    clearTimeout(this.roomTimer);
     clearTimeout(this.readerFrame);
     this.renderer.dispose();
     try {

@@ -1443,9 +1443,10 @@ export class BanglaRenderer {
       } else if (overflow > 0) {
         // keep the cursor visible, and what's drawn under it while the cursor still fits
         pan = Math.max(0, Math.min(overflow, below, buf.cursorY * lh));
-        // an agent at work hides its cursor and leaves it wherever it last wrote: nothing
-        // to follow then — stay put (only less, when what's drawn got shorter)
-        if (this.anchorBottom && !this.cursorVisible) pan = Math.max(0, Math.min(this.pan, overflow, below));
+        // an agent at work, or its menu, hides the cursor and leaves it wherever it last wrote:
+        // nothing to follow then — the end of what's drawn stays above the keyboard (the menu's
+        // choices were under it); the rest is a swipe away
+        if (this.anchorBottom && !this.cursorVisible) pan = Math.max(0, Math.min(overflow, below));
       }
       pan = this.settlePan(pan, backDown);
       // ease small moves that come from new content; follow the keyboard exactly
@@ -1617,6 +1618,21 @@ export class BanglaRenderer {
     const top = 6 + (boxTop - buf.baseY) * lh - this.pan + this.lift;
     host?.style.setProperty('--dock-h', `${Math.max(0, this.el.clientHeight - top).toFixed(0)}px`);
   }
+  /**
+   * How tall what an agent shows under its input box is (rows): from the cursor down, or from
+   * the last rule line down (Antigravity hides the cursor and draws one itself) — its footer,
+   * or a menu.
+   */
+  rowsUnderBox(): number {
+    const buf = this.term.buffer.active;
+    const text = (y: number) => buf.getLine(buf.baseY + y)?.translateToString(true) ?? '';
+    let end = this.term.rows - 1;
+    while (end > 0 && !text(end)) end--;
+    let rule = end;
+    while (rule >= 0 && !isRule(text(rule))) rule--;
+    return Math.max(this.cursorVisible ? end - buf.cursorY : 0, rule >= 0 ? end - rule : 0);
+  }
+
   /** The pinned input box on screen, if shown (a tap on it goes back to the bottom). */
   dockRect(): DOMRect | null {
     return this.dockEl && !this.dockEl.hidden ? this.dockEl.getBoundingClientRect() : null;
