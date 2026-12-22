@@ -2562,10 +2562,9 @@ function openSettingsSheet() {
       settleComposing();
       bridge.setKeyboardSmart(v);
     }),
-    // (Antigravity's Auto mode needs its terminal sandbox, which Android doesn't allow: agy-auto
-    // in Ubuntu sets up the nearest to it; this goes all the way, with no checks at all)
+    // (agy-auto in Ubuntu starts Antigravity in Auto mode; this goes further, with no checks at all)
     toggle('Antigravity: approve everything',
-      'It already edits files and runs everyday commands by itself, and asks before the rest. On: it never asks — a wrong or harmful command runs at once, on your phone’s files too. For new sessions.',
+      'It starts in Auto mode: it edits and runs safe commands by itself, and asks before risky ones. On: it never asks — a wrong or harmful command runs at once, on your phone’s files too. For new sessions.',
       agyApproveAll, (v) => {
         agyApproveAll = v;
         bridge.setAgyApproveAll(v);

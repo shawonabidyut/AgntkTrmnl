@@ -1,18 +1,20 @@
 #!/bin/bash
-# AgntkTrmnl — Antigravity works on its own as far as a phone allows.
-# Its Auto mode needs the terminal sandbox (Linux namespaces), which Android doesn't have. The
-# nearest its own settings offer: file edits in the project approved, and the everyday commands
-# below; everything else (rm, git push, unknown programs …) still asks.
+# AgntkTrmnl — Antigravity starts in its Auto mode.
+# Auto normally wants the terminal sandbox (Linux namespaces), which Android doesn't have;
+# Antigravity's own switch for that, AGY_CLI_ALLOW_AUTO_AGENT_MODE_WITHOUT_SANDBOX, is set in
+# profile.sh and agy-start. Without the sandbox a command reaches everything the app does, so
+# what can't be undone (the "ask" list) still asks.
 # Written once, into a settings file that has none of this yet: what's changed later with
 # /permissions or Shift+Tab stays.  (HOME is the account's, see agy-start.)
 f="$HOME/.gemini/antigravity-cli/settings.json"
-mark="$HOME/.gemini/.agntk-auto"
+mark="$HOME/.gemini/.agntk-auto2"
+old="$HOME/.gemini/.agntk-auto"   # (set up by 1.0.2 or before, in accept-edits)
 [ -e "$mark" ] && exit 0
 command -v python3 >/dev/null 2>&1 || [ ! -e "$f" ] || exit 0
 mkdir -p "${f%/*}" || exit 0
 mine=$(cat <<'J'
 {
-  "agentMode": "accept-edits",
+  "agentMode": "auto",
   "permissions": {
     "allow": [
       "command(ls)", "command(pwd)", "command(cat)", "command(head)", "command(tail)", "command(wc)",
@@ -32,12 +34,18 @@ if [ ! -s "$f" ]; then
   printf '%s\n' "$mine" > "$f" && touch "$mark"
   exit 0
 fi
-MINE=$mine python3 - "$f" <<'P' && touch "$mark"
+[ -e "$old" ] && old=1 || old=
+MINE=$mine OLD=$old python3 - "$f" <<'P' && touch "$mark"
 import json, os, sys
 path = sys.argv[1]
 have = json.load(open(path))
 if isinstance(have, dict) and "permissions" not in have and "agentMode" not in have:
     have.update(json.loads(os.environ["MINE"]))
+elif isinstance(have, dict) and os.environ["OLD"] and have.get("agentMode") == "accept-edits":
+    have["agentMode"] = "auto"
+else:
+    have = None
+if have is not None:
     tmp = path + ".new"
     with open(tmp, "w") as f:
         json.dump(have, f, indent=2, ensure_ascii=False)

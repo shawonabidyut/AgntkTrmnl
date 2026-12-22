@@ -3,6 +3,8 @@ export PATH="$HOME/.local/bin:$PATH"
 # apt asks nothing in the middle of an install (its questions fill the small screen, and the
 # usual answers are right)
 export DEBIAN_FRONTEND=noninteractive
+# Antigravity's own switch: Auto mode on a phone, which has no sandbox for it (see agy-auto)
+export AGY_CLI_ALLOW_AUTO_AGENT_MODE_WITHOUT_SANDBOX=1
 # The folder picked in the app: the shell (and Antigravity / Claude Code) starts there.
 if [ -n "$ANTICODE_CWD" ]; then
   cd -- "$ANTICODE_CWD" 2>/dev/null ||
