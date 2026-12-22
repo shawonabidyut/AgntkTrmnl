@@ -1,0 +1,11 @@
+node_modules/
+web-terminal/dist/
+.DS_Store
+android/app/src/main/assets/blesh.pack
+android/app/src/main/assets/blesh.version
+AgntkTrmnl.apk
+android/.kotlin/
+# never the signing key
+*.jks
+*.keystore
+keystore.properties

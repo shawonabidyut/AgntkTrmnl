@@ -1,0 +1,22 @@
+#!/bin/bash
+# Started by the app's "Antigravity" button: set up if needed, run agy, then stay in a shell.
+export PATH="$HOME/.local/bin:$PATH"
+# Ctrl-C stops the agent (or its setup), not this script: the tab goes on to its shell
+trap : INT
+[ -f "$HOME/.agy-terminal-setup-done" ] && command -v agy >/dev/null 2>&1 || /usr/local/bin/agy-setup --auto
+if command -v agy >/dev/null 2>&1; then
+  printf '\e]7770;exec;%s;agy\a' "${ANTICODE_LINK_TOKEN:-}"
+  # (Settings → "Antigravity: approve everything")
+  # the tab's account: one of the extra ones gets its own home (see anticode-account)
+  acct_home=$(/usr/local/bin/anticode-account agy)
+  if [ -f "$HOME/.config/agy-terminal/agy-approve-all" ]; then set -- --dangerously-skip-permissions; else set --; fi
+  HOME=${acct_home:-$HOME} /usr/local/bin/agy-auto 2>/dev/null
+  if [ -n "$acct_home" ]; then
+    # (its sign-in lives in the config folder: the account's own, however the XDG folders were set)
+    ANTICODE_REAL_HOME=$HOME HOME=$acct_home XDG_CONFIG_HOME=$acct_home/.config XDG_DATA_HOME=$acct_home/.local/share \
+      XDG_STATE_HOME=$acct_home/.local/state XDG_CACHE_HOME=$acct_home/.cache agy "$@"
+  else agy "$@"; fi
+else
+  echo "agy was not found — run 'agy-setup' and try again."
+fi
+exec bash -l

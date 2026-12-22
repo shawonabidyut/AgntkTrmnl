@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AgntkTrmnl mark: the prompt sign turned up into an A, folded, with the cursor at its foot -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.92" android:scaleY="0.92">
+        <path android:pathData="M48.6,30 H59.4 L41.4,78 H29.5 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="54" android:startY="28" android:endX="54" android:endY="80" android:startColor="#FFFFFFFF" android:endColor="#FFCDD0FF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M59.4,30 L78.5,78 H66.6 L53.6,45.4 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="54" android:startY="28" android:endX="54" android:endY="80" android:startColor="#FFC9C4FF" android:endColor="#FFA39BF0" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FF3DF5A0" android:pathData="M49.6,69 H58.4 A1.6,1.6 0 0 1 60,70.6 V76.4 A1.6,1.6 0 0 1 58.4,78 H49.6 A1.6,1.6 0 0 1 48,76.4 V70.6 A1.6,1.6 0 0 1 49.6,69 Z" />
+    </group>
+</vector>

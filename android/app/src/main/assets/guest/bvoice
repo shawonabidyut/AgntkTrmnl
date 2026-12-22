@@ -1,0 +1,17 @@
+#!/bin/bash
+# AgntkTrmnl — Bangla voice-overs with Google's Gemini voices.
+#   bvoice setkey          save your Gemini API key (from aistudio.google.com)
+#   bvoice example         put an example script in this folder
+#   bvoice make golpo.txt  make the voices
+share=/usr/local/share/bvoice
+if [ "$1" = example ]; then
+  [ -e golpo.txt ] && { echo "golpo.txt is already here."; exit 1; }
+  cp "$share/example.txt" golpo.txt && echo "golpo.txt is ready. Now:  bvoice make golpo.txt"
+  exit
+fi
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Installing Python first …"
+  export DEBIAN_FRONTEND=noninteractive
+  { apt-get update -qq && apt-get install -y --no-install-recommends python3; } >/dev/null || { echo "Installing Python failed — check your connection."; exit 1; }
+fi
+exec python3 "$share/bvoice.py" "$@"

@@ -1,0 +1,48 @@
+// Visual check of the Bangla rendering in a phone-sized browser.
+//   node dev/bridge-server.mjs & npx vite preview --port 4173 &
+//   node dev/screenshot.mjs <outDir>
+import { createRequire } from 'node:module';
+
+// Playwright is pre-installed globally in the dev container; resolve it via NODE_PATH.
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const out = process.argv[2] ?? '.';
+const url = process.env.URL ?? 'http://localhost:4173/?selftest=1';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2 });
+page.on('console', (m) => console.log('[console]', m.text()));
+page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+await page.goto(url);
+// terminal first: the auto-started shell is the session
+await page.waitForFunction(() => document.body.dataset.screen !== 'boot', null, { timeout: 15000 });
+await page.waitForSelector('.session:not([hidden])');
+await page.screenshot({ path: `${out}/01-terminal.png` });
+
+// the left slider: harnesses, remote control, storage and the rest
+await page.click('#drawer-btn-term');
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/01b-drawer.png` });
+await page.click('#drawer-close');
+await page.waitForTimeout(400);
+const lines = [
+  "printf '\\e[1;36m✦ Antigravity\\e[0m বাংলা টেস্ট\\n'",
+  "echo 'ক্ষমা স্ত্রী সন্ত্রাস কৃষ্ণ জ্ঞান উজ্জ্বল — Hello World'",
+  "echo 'আমি বাংলায় গান গাই। কি খবর? ১২৩৪৫'",
+  "printf '╭──────────────────────────╮\\n│ আমার সোনার বাংলা  │ OK │\\n╰──────────────────────────╯\\n'",
+  "printf '\\e[42;30m সবুজ পটভূমি \\e[0m \\e[31mলাল লেখা\\e[0m \\e[1mমোটা বাংলা\\e[0m\\n'",
+];
+for (const l of lines) {
+  await page.evaluate((t) => window.__selftest.send(t), l);
+  await page.waitForTimeout(250);
+}
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}/02-terminal.png` });
+const text = await page.evaluate(() => document.querySelector('.session:not([hidden]) .term-rows')?.textContent ?? '');
+console.log('HAS_BANGLA', text.includes('ক্ষমা স্ত্রী সন্ত্রাস'));
+
+await page.click('#drawer-btn-term');
+await page.waitForTimeout(400);
+await page.click('.qa:has-text("Reader")');
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/03-reader.png` });
+await browser.close();

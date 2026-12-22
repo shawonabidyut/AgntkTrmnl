@@ -1,0 +1,46 @@
+#!/bin/bash
+# AgntkTrmnl — Antigravity works on its own as far as a phone allows.
+# Its Auto mode needs the terminal sandbox (Linux namespaces), which Android doesn't have. The
+# nearest its own settings offer: file edits in the project approved, and the everyday commands
+# below; everything else (rm, git push, unknown programs …) still asks.
+# Written once, into a settings file that has none of this yet: what's changed later with
+# /permissions or Shift+Tab stays.  (HOME is the account's, see agy-start.)
+f="$HOME/.gemini/antigravity-cli/settings.json"
+mark="$HOME/.gemini/.agntk-auto"
+[ -e "$mark" ] && exit 0
+command -v python3 >/dev/null 2>&1 || [ ! -e "$f" ] || exit 0
+mkdir -p "${f%/*}" || exit 0
+mine=$(cat <<'J'
+{
+  "agentMode": "accept-edits",
+  "permissions": {
+    "allow": [
+      "command(ls)", "command(pwd)", "command(cat)", "command(head)", "command(tail)", "command(wc)",
+      "command(grep)", "command(rg)", "command(sort)", "command(uniq)", "command(cut)", "command(diff)",
+      "command(file)", "command(stat)", "command(du)", "command(df)", "command(date)", "command(echo)",
+      "command(which)", "command(mkdir)", "command(touch)", "command(cp)",
+      "command(python3)", "command(pip install)", "command(node)", "command(npm install)",
+      "command(npm run)", "command(npm test)", "command(pandoc)", "command(bvoice)",
+      "command(git status)", "command(git diff)", "command(git log)", "command(git add)", "command(git commit)"
+    ],
+    "ask": ["command(rm)", "command(rmdir)", "command(git push)", "command(git reset)", "command(git clean)"]
+  }
+}
+J
+)
+if [ ! -s "$f" ]; then
+  printf '%s\n' "$mine" > "$f" && touch "$mark"
+  exit 0
+fi
+MINE=$mine python3 - "$f" <<'P' && touch "$mark"
+import json, os, sys
+path = sys.argv[1]
+have = json.load(open(path))
+if isinstance(have, dict) and "permissions" not in have and "agentMode" not in have:
+    have.update(json.loads(os.environ["MINE"]))
+    tmp = path + ".new"
+    with open(tmp, "w") as f:
+        json.dump(have, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, path)
+P
+exit 0

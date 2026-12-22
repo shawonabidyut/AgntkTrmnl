@@ -1,0 +1,114 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "characters": {
+    "বর্ণনাকারী": {
+      "voice": "Charon",
+      "style": "warm Bangladeshi Bangla storyteller, natural and clear",
+      "aliases": [
+        "Narrator",
+        "कथावाचक"
+      ],
+      "traits": "warm storyteller, clear"
+    },
+    "রহিম": {
+      "voice": "Puck",
+      "style": "playful but speaking clearly, standard Bangladeshi Bangla pronunciation",
+      "aliases": [
+        "Rahim",
+        "रहीम"
+      ],
+      "traits": "playful, speaking clearly"
+    },
+    "করিম": {
+      "voice": "Fenrir",
+      "style": "excited, mischievous, casual Bangladeshi conversational Bangla",
+      "aliases": [
+        "Karim",
+        "करीम"
+      ],
+      "traits": "excited, mischievous"
+    },
+    "মিতু": {
+      "voice": "Leda",
+      "style": "lively, sweet, casual Bangladeshi conversational Bangla",
+      "aliases": [
+        "Mitu",
+        "मीतू"
+      ],
+      "traits": "lively, sweet"
+    },
+    "আম্মু": {
+      "voice": "Sulafat",
+      "style": "caring but quick to scold, everyday Bangladeshi home speech",
+      "aliases": [
+        "Ammu",
+        "Mom",
+        "माँ",
+        "अम्मी"
+      ],
+      "traits": "caring but quick to scold"
+    },
+    "আব্বু": {
+      "voice": "Orus",
+      "style": "calm and firm, everyday Bangladeshi home speech",
+      "aliases": [
+        "Abbu",
+        "Dad",
+        "पापा",
+        "अब्बू"
+      ],
+      "traits": "calm and firm"
+    },
+    "দাদু": {
+      "voice": "Algenib",
+      "style": "slow, gentle, affectionate, everyday Bangladeshi speech",
+      "aliases": [
+        "Dadu",
+        "Grandpa",
+        "दादाजी"
+      ],
+      "traits": "slow, gentle, affectionate"
+    },
+    "দাদি": {
+      "voice": "Gacrux",
+      "style": "slow, loving, a little dramatic, everyday Bangladeshi speech",
+      "aliases": [
+        "Dadi",
+        "Grandma",
+        "दादी"
+      ],
+      "traits": "slow, loving, a little dramatic"
+    },
+    "ভিলেন": {
+      "voice": "Algenib",
+      "style": "menacing, low, slow, dramatic Bangla",
+      "aliases": [
+        "Villain",
+        "खलनायक"
+      ],
+      "traits": "menacing, low, slow, dramatic"
+    },
+    "সাহেব": {
+      "voice": "Algieba",
+      "style": "pompous old British English gentleman speaking Bangla with a thick posh British accent, slow, smug, condescending, Englishman's pronunciation of Bangla words",
+      "aliases": [
+        "Saheb",
+        "साहब"
+      ],
+      "traits": "pompous posh old British gentleman, received pronunciation, smug and slow"
+    },
+    "বাবলু": {
+      "voice": "Puck",
+      "style": "cheeky, energetic young Bangladeshi boy, casual Dhaka conversational Bangla, quick and expressive",
+      "aliases": [
+        "Bablu",
+        "बबलू"
+      ],
+      "traits": "cheeky energetic young boy"
+    }
+  },
+  "languages": {
+    "en": "natural fluent English",
+    "hi": "natural conversational Hindi, native Indian pronunciation"
+  }
+}
