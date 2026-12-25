@@ -2601,24 +2601,37 @@ function openSettingsSheet() {
   );
 }
 
+/** The YouTube channel the app comes from. */
+const CHANNEL = { name: 'GyanSkillGain', handle: '@GyanSkillGain', motto: 'জ্ঞান থাকলে স্কিল, স্কিল থাকলে গেইন', url: 'https://www.youtube.com/@GyanSkillGain' };
+
+/** In the YouTube app, where the user is signed in and can subscribe; without it, as a web page. */
+function openChannel() {
+  haptic();
+  bridge.openUrl(/Android/.test(navigator.userAgent)
+    ? `intent://${CHANNEL.url.slice('https://'.length)}#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=${encodeURIComponent(CHANNEL.url)};end`
+    : CHANNEL.url);
+}
+
 /** Who made the app. (Also a sheet of its own, from the bottom of the drawer.) */
 function aboutSection(): HTMLElement {
   const row = (label: string, value: string) => h('div', { class: 'about-row' }, h('span', {}, label), h('b', {}, value));
-  const site = h('button', { class: 'about-link' }, svg('globe'), h('span', {}, 'rapti.net'), svg('external'));
-  site.onclick = () => {
-    haptic();
-    bridge.openUrl('https://rapti.net');
-  };
   const logo = h('div', { class: 'logo' });
   logo.innerHTML = brandMark();
+  const subscribe = h('button', { class: 'channel-btn' }, svg('youtube'), h('span', {}, 'Subscribe on YouTube'));
+  subscribe.onclick = openChannel;
   return h('div', { class: 'about' },
     logo,
     h('div', { class: 'about-name' }, 'AgntkTrmnl'),
     h('div', { class: 'about-version' }, `Version ${__APP_VERSION__}`),
+    h('div', { class: 'channel' },
+      h('img', { class: 'channel-logo', src: './gyanskillgain.webp', alt: '' }),
+      h('div', { class: 'channel-name' }, CHANNEL.name),
+      h('div', { class: 'channel-handle' }, CHANNEL.handle),
+      h('div', { class: 'channel-motto', lang: 'bn' }, CHANNEL.motto),
+      subscribe),
     h('div', { class: 'about-rows' },
-      row('Made by', 'Rapti (Resonance Automation)'),
+      row('Made by', CHANNEL.name),
       row('Developed by', 'Shawon Ahmed')),
-    site,
     h('p', { class: 'about-line' }, 'Built with xterm.js, proot, ble.sh, Ubuntu, and the fonts Kalpurush, JetBrains Mono and Noto Sans Symbols.'));
 }
 

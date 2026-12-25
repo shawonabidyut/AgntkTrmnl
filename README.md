@@ -2,14 +2,19 @@
 
 # AgntkTrmnl
 
-বানিয়েছে **Rapti (Resonance Automation)** · ডেভেলপার **Shawon Ahmed** · [rapti.net](https://rapti.net)
+<a href="https://www.youtube.com/@GyanSkillGain"><img src="docs/gyanskillgain.png" width="72" align="left" alt="GyanSkillGain"></a>
+
+বানিয়েছে **[GyanSkillGain](https://www.youtube.com/@GyanSkillGain)** · ডেভেলপার **Shawon Ahmed**<br>
+জ্ঞান থাকলে স্কিল, স্কিল থাকলে গেইন · [YouTube এ সাবস্ক্রাইব করুন](https://www.youtube.com/@GyanSkillGain)
+
+<br clear="left">
 
 ফোনের ভিতরে পুরো **Ubuntu** + **Antigravity CLI (`agy`)** + **Claude Code (`claude`)** + **Codex CLI (`codex`)** + **OpenCode (`opencode`)**, এমন টার্মিনালে যেখানে **বাংলা (Kalpurush) আর English দুটোই নিখুঁত** দেখায়।
 সাথে Mac/PC তে চলা Antigravity আর Claude Code কে ফোন থেকে **রিমোট কন্ট্রোল** করার শর্টকাট।
 
 অ্যাপ খুললেই সোজা **টার্মিনাল** (হোম ফোল্ডারে) চালু হয়। বাম দিকের **স্লাইডার** (☰) এ সব **হারনেস** — ইনস্টল হয়ে থাকলে এক ট্যাপে চালু, না থাকলে প্রথম ট্যাপেই ইনস্টল — আর ফোল্ডার বেছে খোলার অপশন আছে; উপরের **+** দিয়েও নতুন সেশন খোলা যায়।
 
-<p><img src="docs/menu.png" width="240"> <img src="docs/opencode.png" width="240"> <img src="docs/bvoice.png" width="240"></p>
+<p><img src="docs/menu.png" width="240"> <img src="docs/opencode.png" width="240"> <img src="docs/bvoice.png" width="240"> <img src="docs/about.png" width="240"></p>
 
 ## ফোনে ইনস্টল
 
