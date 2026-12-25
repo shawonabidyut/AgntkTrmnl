@@ -237,6 +237,8 @@ __agy_prompt() {
       esac
       ;;
   esac
+  # (tells the app where the prompt starts: see the redraw after a resize, below)
+  PS1="\[\e]7770;prompt;${__agy_tok}\a\]${PS1}"
   __agy_in_prompt=
 }
 
@@ -578,10 +580,18 @@ if [[ ${BLE_VERSION-} ]]; then
   bleopt edit_abell= edit_vbell=       # no beeps or flashes
   bleopt exec_errexit_mark=            # the prompt already shows a failed command's status
   bleopt exec_elapsed_mark=            # no "[ble: elapsed …]" lines
-  # After a resize (zooming changes the width), redraw the prompt where it was. The
-  # default guesses how the terminal re-wrapped it and gets it wrong for a two-line
-  # prompt: every zoom left an extra blank line or a copy of the prompt bar behind.
-  bleopt canvas_winch_action=redraw-prev
+  # After a resize (zooming changes the width), redraw the prompt where it was. ble.sh can
+  # only guess how the terminal re-wrapped it: a bar too long for the new width takes two
+  # rows, and each zoom left a piece of it behind. The app knows (it was told where the prompt
+  # starts): it puts the cursor there. (The number: the rows to go up, should it not know.)
+  bleopt canvas_winch_action=redraw-here
+  function ble/application/onwinch/panel.process-redraw-here {
+    local -a DRAW_BUFF=()
+    ble/canvas/panel/goto-top-dock.draw
+    ble/canvas/put.draw $'\e[m\e]7770;reprompt;'"${__agy_tok};${_ble_canvas_y}"$'\a\e[J'
+    _ble_canvas_x=0 _ble_canvas_y=0
+    ble/canvas/bflush.draw
+  }
   bleopt prompt_eol_mark=$'\e[38;2;108;112;134m⏎\e[m'
   ble-face auto_complete='fg=#6c7086'
   # Calm colours. The command word is green as it's typed: with the file checks off it isn't

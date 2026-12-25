@@ -130,6 +130,18 @@ await page.click('#drawer-btn-term');
 await page.click('.qa:has-text("Terminal")');
 await page.waitForTimeout(300);
 
+// 6b. a prompt drawn again after a zoom starts where the old one did, though its first line,
+// too long for the new width, has become two rows (a piece of it stayed behind)
+await send("printf '\\033]7770;prompt;t0k3n\\007BAR-OLD%030d\\n> ' 7; sleep 1.5; printf '\\r\\033]7770;reprompt;t0k3n;1\\007\\033[JBAR-NEW\\n'");
+await page.waitForTimeout(500);
+const barBefore = /BAR-OLD0{20}/.test(await page.evaluate(() => window.__selftest.screen()));
+await page.evaluate(() => window.__selftest.zoom(20));
+await page.waitForTimeout(1800);
+const barAfter = await page.evaluate(() => window.__selftest.screen());
+check('zooming leaves no piece of the old prompt', barBefore && !/BAR-OLD0/.test(barAfter) && /^BAR-NEW$/m.test(barAfter));
+await page.evaluate(() => window.__selftest.zoom(14));
+await page.waitForTimeout(400);
+
 // 7. resize → stty sees the new size
 await page.setViewportSize({ width: 700, height: 860 });
 await page.waitForTimeout(400);

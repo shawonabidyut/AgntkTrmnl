@@ -1,6 +1,6 @@
 // One terminal tab: headless xterm (VT parser + buffer) + BanglaRenderer + reader view + input.
 
-import { Terminal } from '@xterm/headless';
+import { Terminal, type IMarker } from '@xterm/headless';
 import { installWidths, widthsOf, type WidthMode } from './conjuncts';
 import { isAgentKind, type Bridge, type SessionKind } from '../bridge';
 
@@ -201,6 +201,8 @@ export class TerminalSession {
       else if (cmd === 'rprompt') this.renderer.setRightLabel(args.join(';')); // the prompt's clock
       else if (cmd === 'rnote') this.renderer.setRightLabel(args.join(';'), true); // its "took 5s"
       else if (cmd === 'bar') this.renderer.markBarLine(); // its bar line (text drawn smaller)
+      else if (cmd === 'prompt') this.markPrompt(); // it starts here …
+      else if (cmd === 'reprompt') this.toPrompt(Number(args[0]) || 0); // … and is drawn again there
       // a shell prompt: no agent is on screen any more → ordinary terminal layout
       else if (cmd === 'done') {
         if (this.replaying) this.replaySawMeta = true;
@@ -494,6 +496,32 @@ export class TerminalSession {
   }
 
   /** Text from the compose box: bracketed paste for multi-line text, then Enter. */
+  /** Where the shell's prompt starts (OSC 7770;prompt): follows its line as a resize re-wraps the text. */
+  private promptMarker?: IMarker;
+
+  private markPrompt() {
+    this.promptMarker?.dispose();
+    this.promptMarker = this.term.buffer.active.type === 'normal' ? this.term.registerMarker(0) : undefined;
+  }
+
+  /**
+   * The cursor to the start of the prompt: the shell draws it again there after a resize. It
+   * can't find the place itself — a line too long for the new width has become two rows. ([up]:
+   * the rows the shell would go up, for a prompt whose start isn't known any more.)
+   */
+  private toPrompt(up: number) {
+    const buf = this.term.buffer.active;
+    if (buf.type !== 'normal') return;
+    const m = this.promptMarker;
+    const known = !!m && !m.isDisposed && m.line >= 0 && m.line <= buf.baseY + buf.cursorY;
+    const row = known ? m.line - buf.baseY : buf.cursorY - up;
+    // (set directly: nothing can be written to the terminal from inside its parser)
+    const core = (this.term as unknown as { _core?: { buffer?: { x: number; y: number } } })._core?.buffer;
+    if (!core) return;
+    core.x = 0;
+    core.y = Math.max(0, Math.min(this.term.rows - 1, row));
+  }
+
   sendLine(text: string, enter = true) {
     let payload = text.replace(/\r?\n/g, '\r');
     if (text.includes('\n') && this.term.modes.bracketedPasteMode) {

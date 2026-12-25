@@ -46,8 +46,8 @@ android {
         // is installed directly (not from Play Store), so this is allowed.
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        versionCode = 90
-        versionName = "1.0.5"
+        versionCode = 91
+        versionName = "1.0.6"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
