@@ -2602,7 +2602,7 @@ function openSettingsSheet() {
 }
 
 /** The YouTube channel the app comes from. */
-const CHANNEL = { name: 'GyanSkillGain', handle: '@GyanSkillGain', motto: 'জ্ঞান থাকলে স্কিল, স্কিল থাকলে গেইন', url: 'https://www.youtube.com/@GyanSkillGain' };
+const CHANNEL = { name: 'GyanSkillGain', handle: '@GyanSkillGain', motto: 'Gain Knowledge, Gain Skill, Gain in Life', url: 'https://www.youtube.com/@GyanSkillGain' };
 
 /** In the YouTube app, where the user is signed in and can subscribe; without it, as a web page. */
 function openChannel() {
@@ -2627,7 +2627,7 @@ function aboutSection(): HTMLElement {
       h('img', { class: 'channel-logo', src: './gyanskillgain.webp', alt: '' }),
       h('div', { class: 'channel-name' }, CHANNEL.name),
       h('div', { class: 'channel-handle' }, CHANNEL.handle),
-      h('div', { class: 'channel-motto', lang: 'bn' }, CHANNEL.motto),
+      h('div', { class: 'channel-motto' }, CHANNEL.motto),
       subscribe),
     h('div', { class: 'about-rows' },
       row('Made by', CHANNEL.name),

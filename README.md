@@ -5,7 +5,7 @@
 <a href="https://www.youtube.com/@GyanSkillGain"><img src="docs/gyanskillgain.png" width="72" align="left" alt="GyanSkillGain"></a>
 
 বানিয়েছে **[GyanSkillGain](https://www.youtube.com/@GyanSkillGain)** · ডেভেলপার **Shawon Ahmed**<br>
-জ্ঞান থাকলে স্কিল, স্কিল থাকলে গেইন · [YouTube এ সাবস্ক্রাইব করুন](https://www.youtube.com/@GyanSkillGain)
+Gain Knowledge, Gain Skill, Gain in Life · [YouTube এ সাবস্ক্রাইব করুন](https://www.youtube.com/@GyanSkillGain)
 
 <br clear="left">
 
